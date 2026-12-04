@@ -25,36 +25,41 @@ export function InspectorPanel({ onClose }: InspectorPanelProps) {
   const setConceptArtifact = useAppStore((s) => s.setConceptArtifact);
 
   const concept = concepts.find((c) => c.id === selectedConceptId);
-  if (!concept) return null;
-
-  const agentUrl = conceptArtifacts[concept.id]?.agentUrl ?? null;
+  const selectedConcept = concept;
 
   const handleStudy = useCallback(() => {
-    setPendingStudyTopic(concept.label);
+    if (!selectedConcept) return;
+    setPendingStudyTopic(selectedConcept.label);
     setStudyLabModalOpen(true);
-  }, [concept.label, setPendingStudyTopic, setStudyLabModalOpen]);
+  }, [selectedConcept, setPendingStudyTopic, setStudyLabModalOpen]);
 
   const handleAskAI = useCallback(() => {
-    setPendingChatPrompt(`Explain ${concept.label}`);
+    if (!selectedConcept) return;
+    setPendingChatPrompt(`Explain ${selectedConcept.label}`);
     setChatModalOpen(true);
-  }, [concept.label, setPendingChatPrompt, setChatModalOpen]);
+  }, [selectedConcept, setPendingChatPrompt, setChatModalOpen]);
 
   const handleBuildAgent = useCallback(async () => {
+    if (!selectedConcept) return;
     setBuildingAgent(true);
     try {
       const res = await apiPost<{ status: string; agent_url?: string | null }>(
         "/knowledge/build-context",
-        { concept_id: concept.id }
+        { concept_id: selectedConcept.id }
       );
       if (res.agent_url) {
-        setConceptArtifact(concept.id, { agentUrl: res.agent_url });
+        setConceptArtifact(selectedConcept.id, { agentUrl: res.agent_url });
       }
     } catch (e) {
       console.error("Agent build failed:", e);
     } finally {
       setBuildingAgent(false);
     }
-  }, [concept.id, setConceptArtifact]);
+  }, [selectedConcept, setConceptArtifact]);
+
+  if (!concept) return null;
+
+  const agentUrl = conceptArtifacts[concept.id]?.agentUrl ?? null;
 
   const course = courses.find((c) => c.id === concept.course_id);
   const color = course?.color ?? "#6b7280";

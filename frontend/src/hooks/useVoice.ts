@@ -1,6 +1,5 @@
 import { useState, useRef, useCallback } from "react";
-
-const API_BASE = "http://localhost:8000";
+import { API_BASE_URL } from "../lib/api";
 
 export function useVoice() {
   const [isPlaying, setIsPlaying] = useState(false);
@@ -29,7 +28,7 @@ export function useVoice() {
       setIsLoading(true);
 
       try {
-        const res = await fetch(`${API_BASE}/api/voice`, {
+        const res = await fetch(`${API_BASE_URL}/api/voice`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ text }),

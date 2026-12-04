@@ -1,14 +1,17 @@
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, lazy, Suspense } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Particles } from "@/components/background/Particles";
 import { WheelNav } from "./WheelNav";
 import { InspectorPanel } from "./InspectorPanel";
-import { KnowledgeGraph } from "@/components/graph/KnowledgeGraph";
 import { CommandCenter } from "@/pages/CommandCenter";
 import { Calendar } from "@/pages/Calendar";
 import { CommandDock } from "./CommandDock";
 import { useAppStore } from "@/store/useAppStore";
 import { Profile } from "@/pages/Profile";
+
+const KnowledgeGraph = lazy(() =>
+  import("@/components/graph/KnowledgeGraph").then((module) => ({ default: module.KnowledgeGraph })),
+);
 
 type ViewId = "command" | "home" | "calendar" | "profile";
 
@@ -205,11 +208,13 @@ function HomeView({
         color="#ffffff"
       />
 
-      <KnowledgeGraph
-        thermalMode={thermalMode}
-        prerequisiteMode={prerequisiteMode}
-        resetCameraTrigger={resetNonce}
-      />
+      <Suspense fallback={<div className="absolute inset-0 bg-[#0d0a0a]" aria-label="Loading knowledge graph" />}>
+        <KnowledgeGraph
+          thermalMode={thermalMode}
+          prerequisiteMode={prerequisiteMode}
+          resetCameraTrigger={resetNonce}
+        />
+      </Suspense>
     </div>
   );
 }

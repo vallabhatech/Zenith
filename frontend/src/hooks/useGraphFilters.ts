@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useAppStore } from "../store/useAppStore";
 import { getCurrentSemesterWeek } from "./useWeekGraph";
-import type { Concept, Connection } from "../types";
+import type { Concept } from "../types";
 
 /**
  * Centralized graph filtering pipeline.
@@ -40,8 +40,8 @@ export function useGraphFilters() {
     const now = new Date();
     const semesterCourseIds = new Set(
       courses
-        .filter((course) => {
-          if (!course.start_at) return false;
+      .filter((course) => {
+          if (!course.start_at) return true;
           const start = new Date(course.start_at);
           const end = course.end_at ? new Date(course.end_at) : null;
           // Course is current if it started before now and ends after now (or hasn't ended)

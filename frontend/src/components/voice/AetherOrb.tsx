@@ -63,7 +63,10 @@ export function AetherOrb({
 }: AetherOrbProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const stateRef = useRef({ isSpeaking });
-  stateRef.current.isSpeaking = isSpeaking;
+
+  useEffect(() => {
+    stateRef.current.isSpeaking = isSpeaking;
+  }, [isSpeaking]);
 
   useEffect(() => {
     const container = containerRef.current;

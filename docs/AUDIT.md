@@ -195,3 +195,17 @@ This branch is documentation-only:
 - Added architecture, API, development, and audit documents.
 
 No application source code, dependencies, credentials, deployment settings, or existing sample data have been changed.
+
+## Follow-up implementation status
+
+The follow-up engineering update addressed and verified these items:
+
+- Seed concept descriptions now have an empty-string default, stale syllabus references were removed, and `python -m data.validate` passes.
+- The initial graph endpoint now maps the actual `source_id`, `target_id`, and `label` seed fields; its response is covered by a backend test.
+- Frontend and voice requests share the configurable `VITE_API_BASE_URL`; same-origin production requests use `/api`.
+- The frontend loads notes, initializes the graph with all sample concepts, and keeps Study Lab usable when course data arrives asynchronously.
+- TerpAI uses standard TLS certificate verification. CORS origins are configurable through `CORS_ORIGINS`.
+- GitHub Actions now runs frontend lint/build and backend data validation, compile checks, and tests.
+- The Vercel project configuration routes API traffic to FastAPI and other paths to the Vite SPA.
+
+These changes improve the demo's build and deployment baseline. Authentication, database persistence, per-user isolation, and live student-system integrations remain out of scope; the seeded data is still demonstration content.

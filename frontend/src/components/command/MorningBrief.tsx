@@ -67,7 +67,7 @@ export function MorningBrief() {
               style={{
                 animationDelay: `${i * 0.08}s`,
                 animationPlayState: isPlaying ? "running" : "paused",
-                height: isPlaying ? undefined : `${20 + Math.random() * 30}%`,
+                height: isPlaying ? undefined : `${20 + ((i * 17) % 30)}%`,
                 opacity: isPlaying ? 1 : 0.3,
               }}
             />

@@ -58,7 +58,7 @@ class ConceptModel(BaseModel):
     id: str
     course_id: str
     label: str
-    description: str
+    description: str = ""
     mastery: int = Field(ge=0, le=100)
 
 

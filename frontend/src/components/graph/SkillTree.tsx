@@ -166,16 +166,6 @@ export function SkillTree() {
     [concepts, connections, courses],
   );
 
-  if (concepts.length === 0) {
-    return (
-      <div className="absolute inset-0 flex items-center justify-center bg-[#070505]">
-        <p className="text-white/20 font-mono text-sm">No concepts to display</p>
-      </div>
-    );
-  }
-
-  const { positions, courseRects, totalWidth, totalHeight } = layout;
-
   // Highlight set for hover
   const highlightSet = useMemo(() => {
     const s = new Set<string>();
@@ -187,6 +177,16 @@ export function SkillTree() {
     });
     return s;
   }, [hovered, connections]);
+
+  if (concepts.length === 0) {
+    return (
+      <div className="absolute inset-0 flex items-center justify-center bg-[#070505]">
+        <p className="text-white/20 font-mono text-sm">No concepts to display</p>
+      </div>
+    );
+  }
+
+  const { positions, courseRects, totalWidth, totalHeight } = layout;
 
   return (
     <div className="absolute inset-0 overflow-auto bg-[#070505]">

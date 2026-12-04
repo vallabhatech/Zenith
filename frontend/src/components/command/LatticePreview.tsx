@@ -1,10 +1,13 @@
-import { useRef } from "react";
+import { useRef, lazy, Suspense } from "react";
 import { flushSync } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { Network, ArrowRight } from "lucide-react";
-import { KnowledgeGraph } from "@/components/graph/KnowledgeGraph";
 import { useGraphData } from "@/hooks/useGraphData";
 import { useAppStore } from "@/store/useAppStore";
+
+const KnowledgeGraph = lazy(() =>
+  import("@/components/graph/KnowledgeGraph").then((module) => ({ default: module.KnowledgeGraph })),
+);
 
 export function LatticePreview() {
   const navigate = useNavigate();
@@ -53,7 +56,9 @@ export function LatticePreview() {
 
       {/* React Force Graph 3D Preview */}
       <div className="flex-1 relative">
-        <KnowledgeGraph preview onPreviewClick={handlePreviewClick} />
+        <Suspense fallback={<div className="absolute inset-0 bg-[#0d0a0a]" aria-label="Loading graph preview" />}>
+          <KnowledgeGraph preview onPreviewClick={handlePreviewClick} />
+        </Suspense>
 
         {/* Gradient overlay at bottom */}
         <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-[rgba(10,10,15,0.95)] to-transparent pointer-events-none z-10" />

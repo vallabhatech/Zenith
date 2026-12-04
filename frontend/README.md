@@ -29,7 +29,7 @@ npm run dev
 
 ## Backend connection
 
-The current API client uses `http://localhost:8000`. The voice hook has its own hard-coded localhost origin as well. These should be moved to a shared environment-based configuration before deploying the frontend.
+The frontend uses `VITE_API_BASE_URL` when set. In local development it defaults to `http://localhost:8000`; in a same-origin deployment it uses `/api` through the Vercel service rewrites.
 
 ## State and data
 

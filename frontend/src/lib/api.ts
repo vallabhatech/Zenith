@@ -1,4 +1,7 @@
-const BASE_URL = "http://localhost:8000/api";
+const configuredApiOrigin = import.meta.env.VITE_API_BASE_URL?.trim();
+export const API_BASE_URL = (configuredApiOrigin ?? (import.meta.env.DEV ? "http://localhost:8000" : ""))
+  .replace(/\/+$/, "");
+const BASE_URL = `${API_BASE_URL}/api`;
 
 async function request<T>(
   path: string,

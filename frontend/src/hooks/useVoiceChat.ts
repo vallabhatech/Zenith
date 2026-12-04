@@ -25,6 +25,7 @@ export function useVoiceChat() {
   const [commandFeedback, setCommandFeedback] = useState<string | null>(null);
   const prevLoadingRef = useRef(false);
   const waitingForResponseRef = useRef(false);
+  const startListeningRef = useRef<() => void>(() => {});
 
   const startListening = useCallback(() => {
     stopSpeaking();
@@ -41,7 +42,7 @@ export function useVoiceChat() {
         }
         // In conversation mode, restart listening after command
         if (conversationMode) {
-          setTimeout(() => startListening(), 500);
+          setTimeout(() => startListeningRef.current(), 500);
         }
         return;
       }
@@ -51,6 +52,10 @@ export function useVoiceChat() {
       send(finalText);
     });
   }, [send, stopSpeaking, processCommand, conversationMode]);
+
+  useEffect(() => {
+    startListeningRef.current = startListening;
+  }, [startListening]);
 
   const stopListening = useCallback(() => {
     stopVoiceInput();

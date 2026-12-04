@@ -1,6 +1,6 @@
 import { AlertTriangle, Shield } from "lucide-react";
+import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { useAppStore } from "@/store/useAppStore";
 import { useCommandStore } from "@/store/useCommandStore";
 import type { TriageStatus, RemediationPlan } from "@/types";
@@ -133,7 +133,7 @@ export function TriageAlertFeed({ variant = "bento" }: TriageAlertFeedProps) {
   const courseMap = new Map(courses.map((c) => [c.id, c]));
 
   // Sort: closest to today first (overdue + imminent at top, distant past/future at bottom)
-  const now = Date.now();
+  const [now] = useState(() => Date.now());
   const sorted = [...assignments].sort((a, b) => {
     const distA = Math.abs(new Date(a.due_at).getTime() - now);
     const distB = Math.abs(new Date(b.due_at).getTime() - now);
@@ -155,9 +155,7 @@ export function TriageAlertFeed({ variant = "bento" }: TriageAlertFeedProps) {
     const assignment = assignments.find((a) => a.id === assignmentId);
     if (!assignment) return;
 
-    const status = triageStatuses[assignmentId] ?? "healthy";
     const course = courseMap.get(assignment.course_id);
-    const courseName = course?.name ?? assignment.course_id.toUpperCase();
 
     let steps: RemediationPlan["steps"] = [];
     let conceptsMissed: string[] = [];

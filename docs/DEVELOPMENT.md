@@ -34,7 +34,7 @@ npm install
 npm run dev
 ```
 
-The frontend API client currently uses a hard-coded `http://localhost:8000` base URL. A configurable `VITE_API_BASE_URL` should be introduced before deployment.
+The frontend API client reads `VITE_API_BASE_URL`. Local development defaults to `http://localhost:8000`; production uses the same-origin `/api` route configured in `vercel.json`.
 
 ## Environment variables
 
@@ -68,7 +68,9 @@ cd backend
 python -m data.validate
 ```
 
-The current validator is expected to fail against the seeded concept data until the required description field and related graph data are reconciled.
+The validator checks Pydantic data contracts and references between courses, assignments, concepts, connections, and syllabi. The backend tests also check the initial graph response.
+
+Install development dependencies from `backend/` with `python -m pip install -r requirements-dev.txt`, then run `python -m pytest`.
 
 ## Verification checklist
 
@@ -89,17 +91,15 @@ Before merging a code change, verify:
 
 ## Test status in this review
 
-This review was performed through repository source inspection. No local checkout or executable runtime was available, so the commands above were not run. The repository currently has no GitHub Actions workflow runs and no reported commit status checks. The legacy Playwright fallback contains a manual browser-inspection script, not a maintained automated test suite.
+GitHub Actions runs frontend lint/build and backend seed validation/tests for pull requests and pushes to `main`. The Playwright fallback is legacy manual tooling and is not part of CI.
 
-## Deployment blockers
+## Vercel deployment
 
-Do not deploy the current configuration as a public multi-user service until the following are addressed:
+The root `vercel.json` defines frontend and FastAPI services. Connect the repository root to Vercel; Git integration deploys pull-request previews and production from `main`. `/api/*` rewrites to the backend service. Add AI provider credentials in Vercel only when those services are needed.
 
-- Replace hard-coded localhost API URLs with environment-based configuration.
-- Configure CORS for explicit production origins.
-- Restore TLS certificate verification in the TerpAI HTTP client.
+The deployed app remains a seeded single-user demonstration. Do not use real student records until the following are implemented:
+
 - Add authentication and authorization.
 - Add rate limits and request-size limits, especially for file and audio uploads.
 - Add durable storage and per-user data isolation.
 - Replace static sample identity and academic data with an explicit demo mode or real authenticated data source.
-- Add automated tests and CI.

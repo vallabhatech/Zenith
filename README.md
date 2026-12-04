@@ -155,14 +155,22 @@ Run these from `frontend/`:
 | `npm run lint` | Run ESLint |
 | `npm run preview` | Preview a built frontend |
 
-The backend currently has a data-validation script:
+Validate the seeded data and run the backend tests:
 
 ```bash
 cd backend
 python -m data.validate
+python -m pip install -r requirements-dev.txt
+python -m pytest
 ```
 
-The current validation script is expected to report issues because the seeded concept records do not satisfy the declared Pydantic model. See [Audit findings](docs/AUDIT.md). These commands are documented test entry points; they have **not** been executed in this repository review environment.
+The GitHub Actions workflow runs these backend checks together with the frontend lint and production build on pull requests and pushes to `main`.
+
+## Deploying on Vercel
+
+The root [`vercel.json`](vercel.json) configures one Vercel project with two services: a Vite frontend and a FastAPI backend. `/api/*` requests route to FastAPI; other paths route to the SPA. Connect the repository to Vercel with the repository root as the project root. Vercel Git integration then creates preview deployments for pull requests and production deployments from `main`.
+
+Add optional AI provider credentials to the Vercel project's Production and Preview environments to enable those integrations. The public deployment uses seeded demonstration data; it has no user accounts, database, or per-user data isolation. Do not enter real student records until those features are implemented.
 
 ## Environment configuration
 
@@ -175,10 +183,12 @@ The backend template currently defines:
 | `TERPAI_AGENT_NAME` | TerpAI agent display name |
 | `TERPAI_AGENT_URL` | TerpAI agent/chat URL |
 | `TERPAI_TOKEN` | TerpAI bearer credential |
+| `TERPAI_CONFIG_STATE_ID` | TerpAI knowledge configuration state, when using knowledge refresh |
+| `CORS_ORIGINS` | Comma-separated allowed origins; defaults to local Vite development origins |
 
-The code also references `TERPAI_CONFIG_STATE_ID` for knowledge-source updates, but this variable is absent from the checked-in `.env.example`. Add it to your local environment only if that integration path is being used. Never commit real API keys, bearer tokens, session cookies, or local `.env` files.
+The frontend uses the same-origin `/api` path in production. For a separate local backend, set `VITE_API_BASE_URL` to its origin; local development defaults to `http://localhost:8000`. Never commit real API keys, bearer tokens, session cookies, or local `.env` files.
 
-**Deployment warning:** the frontend API client currently targets `http://localhost:8000`, the backend CORS configuration is limited to the local Vite origin, and the TerpAI HTTP client currently disables TLS certificate verification. Production deployment requires configuration and security work first.
+The TerpAI HTTP client verifies TLS certificates. Provider credentials are optional at startup, but AI and voice integrations need their respective environment variables.
 
 ## Data and persistence model
 
@@ -195,4 +205,4 @@ There is no database or authentication layer in the current implementation. Fron
 
 ## Scope of this documentation
 
-This documentation describes the repository as it exists on the documentation branch. It separates implemented code paths from mock data, disconnected UI paths, and items that still require runtime verification. No application code has been changed as part of this documentation pass.
+The audit records the source review baseline. Current CI and deployment configuration is described above and in [Development](docs/DEVELOPMENT.md).

@@ -88,7 +88,7 @@ export const useAppStore = create<AppState>((set) => ({
   graphFilters: {
     courseIds: [],
     masteryRange: [0, 100],
-    viewMode: "semester",
+    viewMode: "full",
   },
   setGraphFilters: (filters) =>
     set((s) => ({ graphFilters: { ...s.graphFilters, ...filters } })),

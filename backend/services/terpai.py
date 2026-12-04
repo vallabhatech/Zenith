@@ -160,7 +160,6 @@ class TerpAIBridge:
         self._client = httpx.AsyncClient(
             timeout=httpx.Timeout(90.0, connect=10.0),
             follow_redirects=True,
-            verify=False,  # TerpAI's cert chain fails on some Windows machines
         )
 
         # Quick auth check (non-blocking — token might still work for chat)

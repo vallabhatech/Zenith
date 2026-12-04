@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useAppStore } from "../store/useAppStore";
 import { apiGet } from "../lib/api";
-import type { Course, Assignment, Announcement, Concept, Connection, Syllabus } from "../types";
+import type { Course, Assignment, Announcement, Concept, Connection, Note, Syllabus } from "../types";
 
 // ─── API response shapes (backend may have fewer fields than frontend types) ──
 
@@ -71,6 +71,7 @@ function normalizeConnection(raw: RawConnection): Connection {
 export function useMockData() {
   const setCourses       = useAppStore((s) => s.setCourses);
   const setAssignments   = useAppStore((s) => s.setAssignments);
+  const setNotes         = useAppStore((s) => s.setNotes);
   const setAnnouncements = useAppStore((s) => s.setAnnouncements);
   const setConcepts      = useAppStore((s) => s.setConcepts);
   const setConnections   = useAppStore((s) => s.setConnections);
@@ -79,10 +80,11 @@ export function useMockData() {
   useEffect(() => {
     async function loadAll() {
       // Run all fetches in parallel — each fails independently
-      const [courses, assignments, announcements, concepts, connections, syllabi] =
+      const [courses, assignments, notes, announcements, concepts, connections, syllabi] =
         await Promise.allSettled([
           apiGet<RawCourse[]>("/courses"),
           apiGet<Assignment[]>("/assignments"),
+          apiGet<Note[]>("/notes"),
           apiGet<Announcement[]>("/announcements"),
           apiGet<RawConcept[]>("/concepts"),
           apiGet<RawConnection[]>("/connections"),
@@ -99,6 +101,12 @@ export function useMockData() {
         setAssignments(assignments.value);
       } else {
         console.warn("Failed to load assignments:", assignments.reason);
+      }
+
+      if (notes.status === "fulfilled") {
+        setNotes(notes.value);
+      } else {
+        console.warn("Failed to load notes:", notes.reason);
       }
 
       if (announcements.status === "fulfilled") {
@@ -127,5 +135,5 @@ export function useMockData() {
     }
 
     loadAll();
-  }, [setCourses, setAssignments, setAnnouncements, setConcepts, setConnections, setSyllabi]);
+  }, [setCourses, setAssignments, setNotes, setAnnouncements, setConcepts, setConnections, setSyllabi]);
 }

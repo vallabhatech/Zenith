@@ -64,15 +64,15 @@ async def get_initial_graph():
             id=c["id"],
             label=c["label"],
             course_id=c["course_id"],
-            description=c["description"],
+            description=c.get("description", ""),
         )
         for c in CONCEPTS
     ]
     edges = [
         ConceptEdge(
-            source=conn["source"],
-            target=conn["target"],
-            relationship=conn["relationship"],
+            source=conn["source_id"],
+            target=conn["target_id"],
+            relationship=conn.get("label", "related"),
         )
         for conn in CONNECTIONS
     ]

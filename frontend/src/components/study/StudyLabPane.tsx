@@ -1,6 +1,6 @@
 /**
  * StudyLabPane — the inner content of Study Lab with no modal wrapper.
- * Used both inside the standalone StudyLab modal and embedded in Aether Chat.
+ * Used inside the standalone Study Lab and embedded in chat.
  */
 import { useState, useEffect } from "react";
 import { BookOpen, Brain, HelpCircle, Loader2, Sparkles } from "lucide-react";
@@ -42,6 +42,8 @@ export function StudyLabPane({ isEmbedded = false }: { isEmbedded?: boolean }) {
   const [quizQuestions, setQuizQuestions]     = useState<{ id: string; question: string; options: string[]; correctIndex: number; explanation?: string }[]>([]);
   const [studyGuide, setStudyGuide]           = useState("");
 
+  const selectedCourseId = courseId || courses[0]?.id || "";
+
   // Consume pending topic set from inspector / voice commands
   useEffect(() => {
     if (pendingStudyTopic) {
@@ -56,10 +58,10 @@ export function StudyLabPane({ isEmbedded = false }: { isEmbedded?: boolean }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const selectedCourse = courses.find((c) => c.id === courseId);
+  const selectedCourse = courses.find((c) => c.id === selectedCourseId);
 
   const handleGenerate = async () => {
-    if (!topic.trim() || !courseId) return;
+    if (!topic.trim() || !selectedCourseId) return;
     setLoading(true);
     setError("");
     setGenerated(false);
@@ -67,13 +69,13 @@ export function StudyLabPane({ isEmbedded = false }: { isEmbedded?: boolean }) {
     try {
       if (artifactType === "flashcards") {
         const res = await apiPost<{ cards: FlashcardData[] }>("/generate/flashcards", {
-          course_id: courseId, topic: topic.trim(),
+          course_id: selectedCourseId, topic: topic.trim(),
         });
         setFlashcards(res.cards.map((c, i) => ({ id: `fc-${i}`, front: c.front, back: c.back })));
 
       } else if (artifactType === "quiz") {
         const res = await apiPost<{ questions: QuizQuestionData[] }>("/generate/quiz", {
-          course_id: courseId, topic: topic.trim(),
+          course_id: selectedCourseId, topic: topic.trim(),
         });
         setQuizQuestions(res.questions.map((q, i) => ({
           id: `q-${i}`,
@@ -85,7 +87,7 @@ export function StudyLabPane({ isEmbedded = false }: { isEmbedded?: boolean }) {
 
       } else {
         const res = await apiPost<{ content: string }>("/generate/study-guide", {
-          course_id: courseId, topic: topic.trim(),
+          course_id: selectedCourseId, topic: topic.trim(),
         });
         setStudyGuide(res.content);
       }
@@ -118,7 +120,7 @@ export function StudyLabPane({ isEmbedded = false }: { isEmbedded?: boolean }) {
                   key={c.id}
                   onClick={() => setCourseId(c.id)}
                   className={`px-3 py-2 rounded-xl text-xs font-medium border transition-all ${
-                    courseId === c.id
+                    selectedCourseId === c.id
                       ? "border-white/20 bg-white/[0.08] text-white/90"
                       : "border-white/[0.06] bg-white/[0.02] text-white/40 hover:text-white/60 hover:bg-white/[0.04]"
                   }`}
@@ -178,7 +180,7 @@ export function StudyLabPane({ isEmbedded = false }: { isEmbedded?: boolean }) {
           {/* Generate button */}
           <button
             onClick={handleGenerate}
-            disabled={!topic.trim() || !courseId || loading}
+            disabled={!topic.trim() || !selectedCourseId || loading}
             className="w-full py-3 rounded-xl bg-gradient-to-r from-[#FF6B6B] to-[#FF5252] text-white text-sm font-medium shadow-lg shadow-[#FF6B6B]/25 hover:shadow-[#FF6B6B]/40 hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
           >
             {loading ? (
