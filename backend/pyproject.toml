@@ -1,3 +1,19 @@
+[project]
+name = "zenith-backend"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+    "elevenlabs",
+    "python-dotenv",
+    "google-genai",
+    "pdfplumber",
+    "python-multipart",
+    "httpx",
+    "reportlab",
+]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 python_files = ["test_*.py"]
